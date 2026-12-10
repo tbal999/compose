@@ -1,11 +1,11 @@
-package composable_test
+package compose_test
 
 import (
 	"slices"
 	"strings"
 	"testing"
 
-	"composable"
+	"github.com/tbal999/compose"
 )
 
 // A three-level hierarchy: Animal (abstract) -> Dog -> Puppy (sealed),
@@ -18,7 +18,7 @@ type Animal interface {
 }
 
 type AnimalBase[S Animal] struct {
-	composable.Object[S]
+	compose.Object[S]
 	name  string
 	trace *[]string
 }
@@ -69,9 +69,9 @@ func (*Cat) Sound() string { return "meow" }
 
 func TestVirtualDispatch(t *testing.T) {
 	animals := []Animal{
-		composable.New(func(d *Dog) { d.name = "Rex" }),
-		composable.New(func(p *Puppy) { p.name = "Bit" }),
-		composable.New(func(c *Cat) { c.name = "Tom" }),
+		compose.New(func(d *Dog) { d.name = "Rex" }),
+		compose.New(func(p *Puppy) { p.name = "Bit" }),
+		compose.New(func(c *Cat) { c.name = "Tom" }),
 	}
 	var got []string
 	for _, a := range animals {
@@ -88,7 +88,7 @@ func TestInitChainRunsBaseFirstThenSetup(t *testing.T) {
 	var trace []string
 	var q Puppy
 	q.trace = &trace
-	composable.Construct(&q, func(p *Puppy) { p.name = "Bit"; p.log("setup") })
+	compose.Construct(&q, func(p *Puppy) { p.name = "Bit"; p.log("setup") })
 
 	want := []string{"Animal.Init", "Puppy.Init", "setup"}
 	if !slices.Equal(trace, want) {
@@ -100,14 +100,14 @@ func TestInitChainRunsBaseFirstThenSetup(t *testing.T) {
 }
 
 func TestInitDefaultsApplyWithoutSetup(t *testing.T) {
-	d := composable.New[Dog]()
+	d := compose.New[Dog]()
 	if d.Name() != "unnamed" {
 		t.Fatalf("Name() = %q, want the Init default", d.Name())
 	}
 }
 
 func TestNominalTypeTest(t *testing.T) {
-	animals := []Animal{composable.New[Dog](), composable.New[Puppy](), composable.New[Cat]()}
+	animals := []Animal{compose.New[Dog](), compose.New[Puppy](), compose.New[Cat]()}
 	var dogs []string
 	for _, a := range animals {
 		if _, ok := a.(DogI); ok {
@@ -120,7 +120,7 @@ func TestNominalTypeTest(t *testing.T) {
 }
 
 func TestTypeNameIsMostDerived(t *testing.T) {
-	p := composable.New[Puppy]()
+	p := compose.New[Puppy]()
 	if got := p.AnimalBase.TypeName(); got != "Puppy" {
 		t.Fatalf("TypeName() from the base = %q, want Puppy", got)
 	}
@@ -129,7 +129,7 @@ func TestTypeNameIsMostDerived(t *testing.T) {
 func TestConstructInPlace(t *testing.T) {
 	pack := make([]Dog, 3)
 	for i := range pack {
-		composable.Construct(&pack[i])
+		compose.Construct(&pack[i])
 	}
 	for i := range pack {
 		if pack[i].This() != &pack[i] {
@@ -144,21 +144,21 @@ func TestThisPanicsWhenNotConstructed(t *testing.T) {
 		t.Fatal("zero value reports Constructed")
 	}
 	msg := mustPanic(t, func() { d.Describe() })
-	if !strings.Contains(msg, "*composable_test.Dog") || !strings.Contains(msg, "composable.New") {
+	if !strings.Contains(msg, "*compose_test.Dog") || !strings.Contains(msg, "compose.New") {
 		t.Fatalf("unhelpful panic message: %s", msg)
 	}
 }
 
 func TestConstructTwicePanics(t *testing.T) {
-	d := composable.New[Dog]()
-	msg := mustPanic(t, func() { composable.Construct(d) })
+	d := compose.New[Dog]()
+	msg := mustPanic(t, func() { compose.Construct(d) })
 	if !strings.Contains(msg, "constructed twice") {
 		t.Fatalf("panic = %q", msg)
 	}
 }
 
 func TestConstructNilPanics(t *testing.T) {
-	mustPanic(t, func() { composable.Construct[Dog]((*Dog)(nil)) })
+	mustPanic(t, func() { compose.Construct[Dog]((*Dog)(nil)) })
 }
 
 func mustPanic(t *testing.T, f func()) (msg string) {

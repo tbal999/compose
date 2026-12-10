@@ -26,7 +26,7 @@ import (
 	"math"
 	"strings"
 
-	"composable"
+	"github.com/tbal999/compose"
 )
 
 // ---- abstract class Shape ----
@@ -38,7 +38,7 @@ type Shape interface {
 	Describe() string   // virtual
 }
 
-type ShapeBase[S Shape] struct{ composable.Object[S] }
+type ShapeBase[S Shape] struct{ compose.Object[S] }
 
 func (b *ShapeBase[S]) Name() string { return strings.ToLower(b.TypeName()) }
 
@@ -90,7 +90,7 @@ type Square struct{ RectangleBase[*Square] }
 
 // NewSquare is Square's constructor: it fills in Rectangle's fields.
 func NewSquare(side float64) *Square {
-	return composable.New(func(s *Square) { s.W, s.H = side, side })
+	return compose.New(func(s *Square) { s.W, s.H = side, side })
 }
 
 func (s *Square) Describe() string {
@@ -99,8 +99,8 @@ func (s *Square) Describe() string {
 
 func main() {
 	shapes := []Shape{
-		composable.New(func(c *Circle) { c.R = 1.5 }),
-		composable.New(func(r *Rectangle) { r.W, r.H = 3, 4 }),
+		compose.New(func(c *Circle) { c.R = 1.5 }),
+		compose.New(func(r *Rectangle) { r.W, r.H = 3, 4 }),
 		NewSquare(2.5),
 	}
 

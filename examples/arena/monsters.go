@@ -1,6 +1,6 @@
 package main
 
-import "composable"
+import "github.com/tbal999/compose"
 
 // ---- abstract class Monster : Creature ----
 
@@ -22,7 +22,7 @@ func (m *MonsterBase[S]) ChooseTarget(w *World) Creature { return strongest(Livi
 type Goblin struct{ MonsterBase[*Goblin] }
 
 func NewGoblin(name string) *Goblin {
-	return composable.New(func(m *Goblin) { m.initCreature(name, 22, 6) })
+	return compose.New(func(m *Goblin) { m.initCreature(name, 22, 6) })
 }
 
 // ---- abstract class Boss : Monster ----
@@ -72,7 +72,7 @@ type Dragon struct {
 }
 
 func NewDragon(name string) *Dragon {
-	return composable.New(func(m *Dragon) {
+	return compose.New(func(m *Dragon) {
 		m.initCreature(name, 140, 11)
 		m.scales = 2
 	})

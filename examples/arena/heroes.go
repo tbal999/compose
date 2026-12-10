@@ -1,6 +1,6 @@
 package main
 
-import "composable"
+import "github.com/tbal999/compose"
 
 // ---- abstract class Hero : Creature ----
 // The unexported hero() marker makes c.(Hero) a nominal "c is Hero" test.
@@ -27,7 +27,7 @@ type Warrior struct {
 }
 
 func NewWarrior(name string) *Warrior {
-	return composable.New(func(h *Warrior) {
+	return compose.New(func(h *Warrior) {
 		h.initCreature(name, 60, 9)
 		h.armour = 3
 	})
@@ -53,7 +53,7 @@ type Mage struct {
 }
 
 func NewMage(name string) *Mage {
-	return composable.New(func(h *Mage) { h.initCreature(name, 35, 6) })
+	return compose.New(func(h *Mage) { h.initCreature(name, 35, 6) })
 }
 
 func (h *Mage) Act(w *World, target Creature) {
@@ -76,7 +76,7 @@ func (h *Mage) Act(w *World, target Creature) {
 type Cleric struct{ HeroBase[*Cleric] }
 
 func NewCleric(name string) *Cleric {
-	return composable.New(func(h *Cleric) { h.initCreature(name, 40, 4) })
+	return compose.New(func(h *Cleric) { h.initCreature(name, 40, 4) })
 }
 
 func (h *Cleric) ChooseTarget(w *World) Creature {

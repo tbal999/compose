@@ -1,4 +1,4 @@
-// Package composable brings C#-style class inheritance to Go: virtual methods,
+// Package compose brings C#-style class inheritance to Go: virtual methods,
 // overrides, base calls, abstract members, constructor chaining and
 // multi-level hierarchies, all type-checked at compile time.
 //
@@ -16,7 +16,7 @@
 // has no direct Go equivalent, because Describe has no way to reach the
 // derived type's Area.
 //
-// composable fixes this by giving every object a typed reference to its
+// compose fixes this by giving every object a typed reference to its
 // most-derived self. Calls made through [Object.This] are virtual.
 //
 // # The pattern
@@ -30,7 +30,7 @@
 //	    Describe() string // virtual: ShapeBase implements it, subclasses may override
 //	}
 //
-//	type ShapeBase[S Shape] struct{ composable.Object[S] }
+//	type ShapeBase[S Shape] struct{ compose.Object[S] }
 //
 //	func (b *ShapeBase[S]) Describe() string {
 //	    return fmt.Sprint("area=", b.This().Area()) // virtual call
@@ -43,7 +43,7 @@
 //
 //	func (c *Circle) Area() float64 { return math.Pi * c.R * c.R }
 //
-//	c := composable.New(func(c *Circle) { c.R = 2 })
+//	c := compose.New(func(c *Circle) { c.R = 2 })
 //
 // The constraint S Shape is what makes members abstract: if Circle forgot
 // Area, then ShapeBase[*Circle] would fail to compile with
@@ -51,9 +51,9 @@
 //
 // # Mapping from C#
 //
-//	C#                                Go with composable
+//	C#                                Go with compose
 //	--------------------------------  ---------------------------------------------
-//	abstract class Animal             interface Animal + type AnimalBase[S Animal] struct{ composable.Object[S] }
+//	abstract class Animal             interface Animal + type AnimalBase[S Animal] struct{ compose.Object[S] }
 //	class Cat : Animal                type Cat struct{ AnimalBase[*Cat] }
 //	class Dog : Animal (inheritable)  interface Dog + type DogBase[S Dog] struct{ AnimalBase[S] }
 //	class Puppy : Dog                 type Puppy struct{ DogBase[*Puppy] }
@@ -62,8 +62,8 @@
 //	virtual / override                implement in base / redefine in derived
 //	this.Speak()                      b.This().Speak()
 //	base.Speak()                      p.DogBase.Speak()
-//	new Cat()                         composable.New[Cat]()
-//	new Cat { Name = "Tom" }          composable.New(func(c *Cat) { c.Name = "Tom" })
+//	new Cat()                         compose.New[Cat]()
+//	new Cat { Name = "Tom" }          compose.New(func(c *Cat) { c.Name = "Tom" })
 //	Puppy() : base() { ... }          func (p *Puppy) Init() { p.DogBase.Init(); ... }
 //	GetType().Name                    b.TypeName()
 //	x is Derived / x as Derived       type assertion against a marker interface (see below)
@@ -89,4 +89,4 @@
 //     the original. go vet reports copies (see the copylocks check).
 //   - An override of Init must call the base's Init, just as a C# constructor
 //     calls base().
-package composable
+package compose

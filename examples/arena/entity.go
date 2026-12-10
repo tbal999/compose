@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"composable"
+	"github.com/tbal999/compose"
 )
 
 // ---- abstract class Entity ----
@@ -18,14 +18,14 @@ type Entity interface {
 }
 
 type EntityBase[S Entity] struct {
-	composable.Object[S]
+	compose.Object[S]
 	id   int
 	name string
 }
 
 var nextID int
 
-// Init is Entity's parameterless constructor. composable.New runs it
+// Init is Entity's parameterless constructor. compose.New runs it
 // automatically; subclasses that override Init call it first.
 func (e *EntityBase[S]) Init() {
 	nextID++
@@ -50,7 +50,7 @@ type Storm struct {
 }
 
 func NewStorm(every, damage int) *Storm {
-	return composable.New(func(s *Storm) {
+	return compose.New(func(s *Storm) {
 		s.name, s.every, s.damage = "Storm", every, damage
 	})
 }

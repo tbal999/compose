@@ -1,4 +1,4 @@
-package composable
+package compose
 
 import (
 	"fmt"
@@ -20,7 +20,7 @@ type Object[S any] struct {
 // It panics if the object was not created with [New] or [Construct].
 func (o *Object[S]) This() S {
 	if !o.bound {
-		panic(fmt.Sprintf("composable: This() called on %s that was not constructed; create it with composable.New or composable.Construct",
+		panic(fmt.Sprintf("compose: This() called on %s that was not constructed; create it with compose.New or compose.Construct",
 			reflect.TypeFor[S]()))
 	}
 	return o.self
@@ -46,8 +46,8 @@ func (o *Object[S]) boundSelf() (S, bool) { return o.self, o.bound }
 // somewhere in its chain of base classes. Use it as a constraint to write
 // generic factories:
 //
-//	func Spawn[T any, PT composable.Class[T]](w *World) PT {
-//	    e := composable.New[T, PT]()
+//	func Spawn[T any, PT compose.Class[T]](w *World) PT {
+//	    e := compose.New[T, PT]()
 //	    w.Add(e)
 //	    return e
 //	}
@@ -67,8 +67,8 @@ type Initializer interface {
 // New allocates and constructs a T. It wires This, calls Init if T has one,
 // then applies each setup function in order, like a C# object initializer:
 //
-//	c := composable.New(func(c *Circle) { c.R = 2 })
-//	d := composable.New[Dog]()
+//	c := compose.New(func(c *Circle) { c.R = 2 })
+//	d := compose.New[Dog]()
 func New[T any, PT Class[T]](setup ...func(PT)) PT {
 	return Construct[T, PT](new(T), setup...)
 }
@@ -81,10 +81,10 @@ func New[T any, PT Class[T]](setup ...func(PT)) PT {
 // copy.
 func Construct[T any, PT Class[T]](p PT, setup ...func(PT)) PT {
 	if p == nil {
-		panic(fmt.Sprintf("composable: Construct called with a nil %T", p))
+		panic(fmt.Sprintf("compose: Construct called with a nil %T", p))
 	}
 	if self, ok := p.boundSelf(); ok && self == (*T)(p) {
-		panic(fmt.Sprintf("composable: %T constructed twice", p))
+		panic(fmt.Sprintf("compose: %T constructed twice", p))
 	}
 	p.bindSelf(p)
 	if i, ok := any(p).(Initializer); ok {

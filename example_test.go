@@ -1,9 +1,9 @@
-package composable_test
+package compose_test
 
 import (
 	"fmt"
 
-	"composable"
+	"github.com/tbal999/compose"
 )
 
 // Vehicle is an abstract class: Wheels is abstract, Describe is virtual.
@@ -12,7 +12,7 @@ type Vehicle interface {
 	Describe() string
 }
 
-type VehicleBase[S Vehicle] struct{ composable.Object[S] }
+type VehicleBase[S Vehicle] struct{ compose.Object[S] }
 
 func (v *VehicleBase[S]) Describe() string {
 	return fmt.Sprintf("%s with %d wheels", v.TypeName(), v.This().Wheels())
@@ -30,7 +30,7 @@ func (b *Bike) Describe() string { return b.VehicleBase.Describe() + " (no engin
 // A base class method calling an abstract member, and a subclass overriding a
 // virtual member while still calling the base version.
 func Example() {
-	for _, v := range []Vehicle{composable.New[Car](), composable.New[Bike]()} {
+	for _, v := range []Vehicle{compose.New[Car](), compose.New[Bike]()} {
 		fmt.Println(v.Describe())
 	}
 	// Output:
@@ -39,7 +39,7 @@ func Example() {
 }
 
 type Counter struct {
-	composable.Object[*Counter]
+	compose.Object[*Counter]
 	n int
 }
 
@@ -48,7 +48,7 @@ func (c *Counter) Init() { c.n = 1 }
 // Init runs before the setup functions, like a C# constructor runs before an
 // object initializer.
 func ExampleNew() {
-	c := composable.New(func(c *Counter) { c.n *= 10 })
+	c := compose.New(func(c *Counter) { c.n *= 10 })
 	fmt.Println(c.n)
 	// Output: 10
 }
@@ -57,7 +57,7 @@ func ExampleNew() {
 func ExampleConstruct() {
 	fleet := make([]Car, 2)
 	for i := range fleet {
-		composable.Construct(&fleet[i])
+		compose.Construct(&fleet[i])
 	}
 	fmt.Println(fleet[1].Describe())
 	// Output: Car with 4 wheels
